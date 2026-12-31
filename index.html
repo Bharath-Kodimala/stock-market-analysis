@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f2e9">
+    <meta name="description" content="A quiet, newspaper-inspired snapshot of India's stock market.">
+    <title>The Market Ledger — India</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="masthead">
+        <div class="topline">
+          <span>Independent market notes</span>
+          <span id="edition-date">India edition</span>
+          <span class="live-label"><span class="live-dot"></span> Market watch</span>
+        </div>
+        <a class="wordmark" href="./" aria-label="The Market Ledger home">The Market Ledger</a>
+        <div class="masthead-bottom">
+          <span>Numbers, without the noise.</span>
+          <span>INDIA · NSE / BSE</span>
+        </div>
+      </header>
+
+      <main>
+        <section class="lead-story" aria-labelledby="lead-title">
+          <div class="lead-copy">
+            <p class="eyebrow">THE DAILY TAPE <span class="rule"></span> MARKET OVERVIEW</p>
+            <h1 id="lead-title">A clearer view of the Indian market.</h1>
+            <p class="lead-description">A measured snapshot of the indices and names shaping the session.</p>
+          </div>
+          <aside class="update-note" aria-live="polite">
+            <span class="note-label">LATEST EDITION</span>
+            <strong id="updated-at">Waiting for the first market update</strong>
+            <span id="data-status">Market data will appear after the scheduled refresh.</span>
+          </aside>
+        </section>
+
+        <section class="section-block indices-section" aria-labelledby="indices-title">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">01 / THE BENCHMARKS</p>
+              <h2 id="indices-title">The indices</h2>
+            </div>
+            <span class="section-caption">A broad reading of the day</span>
+          </div>
+          <div id="indices-grid" class="indices-grid">
+            <p class="empty-note">Index readings will appear here when the first update is available.</p>
+          </div>
+        </section>
+
+        <section class="section-block stocks-section" aria-labelledby="stocks-title">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">02 / THE WATCHLIST</p>
+              <h2 id="stocks-title">Names in focus</h2>
+            </div>
+            <span class="section-caption">Selected NSE-listed companies</span>
+          </div>
+          <div class="stocks-grid">
+            <section class="stock-column" aria-labelledby="gainers-title">
+              <h3 id="gainers-title">On the rise <span class="column-mark positive-mark">↗</span></h3>
+              <div id="gainers-list" class="stock-list">
+                <p class="empty-note">Waiting for market data.</p>
+              </div>
+            </section>
+            <section class="stock-column" aria-labelledby="decliners-title">
+              <h3 id="decliners-title">Under pressure <span class="column-mark negative-mark">↘</span></h3>
+              <div id="decliners-list" class="stock-list">
+                <p class="empty-note">Waiting for market data.</p>
+              </div>
+            </section>
+          </div>
+        </section>
+      </main>
+
+      <footer class="page-footer">
+        <div class="footer-top">
+          <span class="footer-brand">The Market Ledger</span>
+          <span>Small print. Bigger picture.</span>
+        </div>
+        <p>Data sourced from Yahoo Finance and may be delayed or incomplete. For informational purposes only; not investment advice.</p>
+      </footer>
+    </div>
+  </body>
+</html>
