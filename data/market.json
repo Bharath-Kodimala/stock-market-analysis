@@ -1,6 +1,6 @@
 {
-  "generated_at": "2027-01-01T14:41:36.127507+00:00",
-  "source": "NSE India and Yahoo Finance",
+  "generated_at": "2027-01-01T14:55:41.166936+00:00",
+  "source": "NSE India, Yahoo Finance, and IPO Watch",
   "sector_data_as_of": "01-Jan-2027 15:40",
   "indices": [
     {
@@ -314,6 +314,26 @@
       "price": 4193.5,
       "change": -26.5,
       "change_pct": -0.63
+    }
+  ],
+  "ipos": [
+    {
+      "name": "Nexa Defence (I)",
+      "status": "Upcoming",
+      "source_url": "https://ipowatch.in/nexa-defence-ipo-details/",
+      "board": "SME",
+      "sector": "Aerospace & Defence",
+      "sector_url": "https://ipowatch.in/sectors/aerospace-and-defence/",
+      "open_date": "2027-01-07",
+      "close_date": "2027-01-11",
+      "price_band": "\u20b9119.00 \u2013 \u20b9125.00",
+      "issue_size": "\u20b942.05 Cr",
+      "lot_size": "1,000 shares",
+      "minimum_investment": "\u20b92,50,000",
+      "allotment_date": "2027-01-12",
+      "listing_date": "2027-01-14",
+      "listing_at": "NSE",
+      "issue_type": "Book Building"
     }
   ]
 }

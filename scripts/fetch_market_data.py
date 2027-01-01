@@ -1,4 +1,7 @@
+import concurrent.futures
+import html.parser
 import json
+import re
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -8,6 +11,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "data" / "market.json"
+IPO_LIST_URL = "https://ipowatch.in/upcoming-ipo-list/"
+IPO_BASE_URL = "https://ipowatch.in"
 INDICES = [
     {"name": "NIFTY 50", "symbol": "^NSEI"},
     {"name": "NIFTY BANK", "symbol": "^NSEBANK"},
@@ -141,21 +146,228 @@ def fetch_sector_indices():
     return sectors, payload.get("timestamp")
 
 
+class IPOPageParser(html.parser.HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.text_parts = []
+        self.links = []
+        self.active_link = None
+        self.ignored_tags = []
+
+    def handle_starttag(self, tag, attrs):
+        if self.ignored_tags:
+            return
+        if tag in {"script", "style", "noscript"}:
+            self.ignored_tags.append(tag)
+            return
+        if tag == "a":
+            href = dict(attrs).get("href")
+            if href:
+                self.active_link = [href, []]
+
+    def handle_endtag(self, tag):
+        if self.ignored_tags:
+            if tag == self.ignored_tags[-1]:
+                self.ignored_tags.pop()
+            return
+        if tag == "a" and self.active_link:
+            href, text_parts = self.active_link
+            self.links.append((href, " ".join(text_parts).strip()))
+            self.active_link = None
+
+    def handle_data(self, data):
+        if self.ignored_tags:
+            return
+        text = re.sub(r"\s+", " ", data).strip()
+        if text:
+            self.text_parts.append(text)
+            if self.active_link:
+                self.active_link[1].append(text)
+
+    @property
+    def text(self):
+        return " ".join(self.text_parts)
+
+
+def parse_upcoming_ipo_candidates(page_html):
+    parser = IPOPageParser()
+    parser.feed(page_html)
+    if "upcoming ipo" not in parser.text.lower():
+        raise RuntimeError("IPO Watch page did not contain the expected upcoming IPO listing")
+
+    candidates = {}
+    for href, link_text in parser.links:
+        path = urllib.parse.urlparse(href).path
+        if not re.fullmatch(r"/[a-z0-9-]+-ipo-details/?", path, re.IGNORECASE):
+            continue
+
+        status_match = re.search(r"(Upcoming|Open|Ongoing)\s*$", link_text, re.IGNORECASE)
+        if not status_match:
+            continue
+
+        name = link_text[:status_match.start()].strip()
+        name = re.sub(r"\s+IPO$", "", name, flags=re.IGNORECASE).strip()
+        if not name:
+            continue
+
+        candidates[path] = {
+            "name": name,
+            "status": status_match.group(1).capitalize(),
+            "source_url": urllib.parse.urljoin(IPO_BASE_URL, path),
+        }
+
+    return list(candidates.values())
+
+
+def parse_ipo_date(value):
+    if not value:
+        return None
+    for date_format in ("%d %b %Y", "%B %d, %Y", "%b %d, %Y"):
+        try:
+            return datetime.strptime(value, date_format).date().isoformat()
+        except ValueError:
+            continue
+    return None
+
+
+def parse_ipo_details(page_html, candidate):
+    parser = IPOPageParser()
+    parser.feed(page_html)
+    text = parser.text
+    if not text or "IPO" not in text:
+        raise RuntimeError(f"IPO Watch detail page is invalid for {candidate['name']}")
+
+    sector = next(
+        (label for href, label in parser.links if urllib.parse.urlparse(href).path.startswith("/sectors/") and label),
+        "Not disclosed",
+    )
+    sector_link = next(
+        (urllib.parse.urljoin(IPO_BASE_URL, href) for href, label in parser.links
+         if urllib.parse.urlparse(href).path.startswith("/sectors/") and label == sector),
+        None,
+    )
+
+    date_pattern = r"(\d{1,2}\s+[A-Za-z]{3}\s+\d{4})"
+    date_range = re.search(
+        rf"IPO Date\s*{date_pattern}\s*(?:to|[-–])\s*{date_pattern}",
+        text,
+        re.IGNORECASE,
+    )
+    if not date_range:
+        date_range = re.search(
+            rf"{date_pattern}\s*[-–]\s*{date_pattern}",
+            text,
+        )
+
+    price_band_match = re.search(
+        r"Price Band\s*₹?\s*([\d,.]+)\s*(?:-|–|to)\s*₹?\s*([\d,.]+)",
+        text,
+        re.IGNORECASE,
+    )
+    issue_size_match = re.search(
+        r"(?:Total\s+)?Issue Size\s*(?:Approx\.?\s*)?₹?\s*([\d,.]+)\s*(Cr|Crore)",
+        text,
+        re.IGNORECASE,
+    )
+    lot_size_match = re.search(r"Lot Size\s*([\d,]+)\s*Shares?", text, re.IGNORECASE)
+    minimum_match = re.search(r"Min(?:imum)? Investment\s*₹\s*([\d,]+)", text, re.IGNORECASE)
+    listing_match = re.search(r"Listing Date\s*" + date_pattern, text, re.IGNORECASE)
+    listing_at_match = re.search(
+        r"Listing At\s*(NSE SME|BSE SME|BSE, NSE|NSE, BSE|NSE|BSE)",
+        text,
+        re.IGNORECASE,
+    )
+    allotment_match = re.search(
+        r"allotment date of .+?\s+is\s+([A-Za-z]+\s+\d{1,2},\s+\d{4})",
+        text,
+        re.IGNORECASE,
+    )
+    if not allotment_match:
+        allotment_match = re.search(
+            r"(?:Basis of Allotment|Allotment Date)\s*(?:PENDING\s*)?" + date_pattern,
+            text,
+            re.IGNORECASE,
+        )
+    issue_type_match = re.search(r"\b(Book[\s-]?Building|Fixed Price)\s+IPO\b", text, re.IGNORECASE)
+
+    header = text[:text.lower().find("about company")] if "about company" in text.lower() else text[:500]
+    board = "SME" if re.search(r"NSE Emerge|BSE SME|SME IPO", header, re.IGNORECASE) else "Mainboard"
+
+    issue_size = None
+    if issue_size_match:
+        issue_size = f"₹{issue_size_match.group(1)} {issue_size_match.group(2)}"
+
+    return {
+        **candidate,
+        "board": board,
+        "sector": sector,
+        "sector_url": sector_link,
+        "open_date": parse_ipo_date(date_range.group(1)) if date_range else None,
+        "close_date": parse_ipo_date(date_range.group(2)) if date_range else None,
+        "price_band": (
+            f"₹{price_band_match.group(1)} – ₹{price_band_match.group(2)}"
+            if price_band_match else None
+        ),
+        "issue_size": issue_size,
+        "lot_size": f"{int(lot_size_match.group(1).replace(',', '')):,} shares" if lot_size_match else None,
+        "minimum_investment": f"₹{minimum_match.group(1)}" if minimum_match else None,
+        "allotment_date": parse_ipo_date(allotment_match.group(1)) if allotment_match else None,
+        "listing_date": parse_ipo_date(listing_match.group(1)) if listing_match else None,
+        "listing_at": listing_at_match.group(1) if listing_at_match else None,
+        "issue_type": issue_type_match.group(1).replace("-", " ").title() if issue_type_match else None,
+    }
+
+
+def fetch_ipo_detail(candidate):
+    request = urllib.request.Request(
+        candidate["source_url"],
+        headers={"User-Agent": "Mozilla/5.0 (compatible; MarketLedger/1.0)", "Accept": "text/html"},
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=20) as response:
+            page_html = response.read().decode("utf-8", "replace")
+    except (urllib.error.URLError, TimeoutError) as error:
+        raise RuntimeError(f"Could not fetch IPO details for {candidate['name']}: {error}") from error
+
+    return parse_ipo_details(page_html, candidate)
+
+
+def fetch_upcoming_ipos():
+    request = urllib.request.Request(
+        IPO_LIST_URL,
+        headers={"User-Agent": "Mozilla/5.0 (compatible; MarketLedger/1.0)", "Accept": "text/html"},
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=20) as response:
+            page_html = response.read().decode("utf-8", "replace")
+    except (urllib.error.URLError, TimeoutError) as error:
+        raise RuntimeError(f"Could not fetch the IPO calendar: {error}") from error
+
+    candidates = parse_upcoming_ipo_candidates(page_html)
+    with concurrent.futures.ThreadPoolExecutor(max_workers=4) as executor:
+        return list(executor.map(fetch_ipo_detail, candidates))
+
+
 def main():
     indices = [fetch_quote(item) for item in INDICES]
     stocks = [fetch_quote(item) for item in STOCKS]
     sectors, sector_timestamp = fetch_sector_indices()
+    ipos = fetch_upcoming_ipos()
     data = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
-        "source": "NSE India and Yahoo Finance",
+        "source": "NSE India, Yahoo Finance, and IPO Watch",
         "sector_data_as_of": sector_timestamp,
         "indices": indices,
         "sectors": sectors,
         "stocks": stocks,
+        "ipos": ipos,
     }
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
-    print(f"Wrote {len(indices)} market indices, {len(sectors)} sector indices, and {len(stocks)} stocks to {OUTPUT}")
+    print(
+        f"Wrote {len(indices)} market indices, {len(sectors)} sector indices, "
+        f"{len(stocks)} stocks, and {len(ipos)} upcoming/open IPOs to {OUTPUT}"
+    )
 
 
 if __name__ == "__main__":

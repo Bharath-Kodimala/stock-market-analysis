@@ -9,8 +9,19 @@ const dateFormat = new Intl.DateTimeFormat("en-IN", {
   timeZone: "Asia/Kolkata",
 });
 
+const ipoDateFormat = new Intl.DateTimeFormat("en-IN", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
 function formatPrice(value) {
   return numberFormat.format(value);
+}
+
+function formatIpoDate(value) {
+  return value ? ipoDateFormat.format(new Date(`${value}T00:00:00Z`)) : "Not announced";
 }
 
 function setEmptyState(container, message) {
@@ -133,6 +144,89 @@ function renderSectorHeatmap(sectors) {
   grid.replaceChildren(...cards);
 }
 
+function renderIpos(ipos) {
+  const container = document.querySelector("#ipo-list");
+  if (!ipos.length) {
+    setEmptyState(container, "No upcoming or currently open IPOs are listed by the source right now.");
+    return;
+  }
+
+  const statusOrder = { Open: 0, Ongoing: 1, Upcoming: 2 };
+  const cards = [...ipos].sort((a, b) => {
+    const statusDifference = (statusOrder[a.status] ?? 3) - (statusOrder[b.status] ?? 3);
+    if (statusDifference) return statusDifference;
+    return (a.open_date || "9999-12-31").localeCompare(b.open_date || "9999-12-31");
+  }).map((ipo) => {
+    const card = document.createElement("article");
+    card.className = "ipo-card";
+
+    const top = document.createElement("div");
+    top.className = "ipo-card-top";
+    const title = document.createElement("h3");
+    title.textContent = ipo.name;
+    const status = document.createElement("span");
+    status.className = `ipo-status ipo-status-${(ipo.status || "upcoming").toLowerCase()}`;
+    status.textContent = ipo.status || "Upcoming";
+    top.append(title, status);
+
+    const tags = document.createElement("div");
+    tags.className = "ipo-tags";
+    const board = document.createElement("span");
+    board.className = "ipo-board";
+    board.textContent = ipo.board || "IPO";
+    const sector = document.createElement(ipo.sector_url ? "a" : "span");
+    sector.className = "ipo-sector";
+    sector.textContent = ipo.sector || "Sector not reported";
+    if (ipo.sector_url) {
+      sector.href = ipo.sector_url;
+      sector.target = "_blank";
+      sector.rel = "noopener noreferrer";
+    }
+    tags.append(board, sector);
+
+    const dates = document.createElement("p");
+    dates.className = "ipo-date-range";
+    dates.textContent = ipo.open_date || ipo.close_date
+      ? `${formatIpoDate(ipo.open_date)} – ${formatIpoDate(ipo.close_date)}`
+      : "Issue dates not announced";
+
+    const details = document.createElement("div");
+    details.className = "ipo-details";
+    const fields = [
+      ["Price band", ipo.price_band],
+      ["Issue size", ipo.issue_size],
+      ["Lot size", ipo.lot_size],
+      ["Min. investment", ipo.minimum_investment],
+      ["Allotment", formatIpoDate(ipo.allotment_date)],
+      ["Listing", formatIpoDate(ipo.listing_date)],
+      ["Listing at", ipo.listing_at],
+      ["Issue type", ipo.issue_type],
+    ];
+    fields.forEach(([label, value]) => {
+      const field = document.createElement("div");
+      field.className = "ipo-detail";
+      const fieldLabel = document.createElement("span");
+      fieldLabel.textContent = label;
+      const fieldValue = document.createElement("strong");
+      fieldValue.textContent = value || "Not announced";
+      field.append(fieldLabel, fieldValue);
+      details.append(field);
+    });
+
+    const source = document.createElement("a");
+    source.className = "ipo-source-link";
+    source.href = ipo.source_url;
+    source.target = "_blank";
+    source.rel = "noopener noreferrer";
+    source.textContent = "Full IPO details ↗";
+
+    card.append(top, tags, dates, details, source);
+    return card;
+  });
+
+  container.replaceChildren(...cards);
+}
+
 async function loadMarketData() {
   const status = document.querySelector("#data-status");
   try {
@@ -142,12 +236,18 @@ async function loadMarketData() {
     }
 
     const data = await response.json();
-    if (!Array.isArray(data.indices) || !Array.isArray(data.sectors) || !Array.isArray(data.stocks)) {
+    if (
+      !Array.isArray(data.indices)
+      || !Array.isArray(data.sectors)
+      || !Array.isArray(data.stocks)
+      || !Array.isArray(data.ipos)
+    ) {
       throw new Error("Market data file has an invalid format");
     }
 
     renderIndices(data.indices);
     renderSectorHeatmap(data.sectors);
+    renderIpos(data.ipos);
     const sortedStocks = [...data.stocks].sort((a, b) => b.change_pct - a.change_pct);
     renderStockList(document.querySelector("#gainers-list"), sortedStocks.slice(0, 5));
     renderStockList(document.querySelector("#decliners-list"), sortedStocks.slice(-5).reverse());
