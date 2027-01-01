@@ -421,6 +421,116 @@ h1 {
   text-underline-offset: 3px;
 }
 
+.corporate-actions-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.corporate-action-card {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-top: 2px solid var(--green);
+  background: rgb(255 255 255 / 24%);
+}
+
+.corporate-action-header {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.corporate-action-header h3 {
+  margin: 0;
+  font: 600 18px/1.2 var(--serif);
+}
+
+.corporate-action-type {
+  flex: 0 0 auto;
+  padding: 5px 6px;
+  border-radius: 2px;
+  background: #e7eee2;
+  color: var(--green);
+  font: 9px var(--mono);
+  text-transform: uppercase;
+}
+
+.corporate-action-stock-split {
+  background: #f2e4d9;
+  color: var(--red);
+}
+
+.corporate-action-bonus {
+  background: #e9e5d9;
+  color: #80652c;
+}
+
+.corporate-action-symbol {
+  margin: 5px 0 10px;
+  color: var(--muted);
+  font: 9px var(--mono);
+}
+
+.corporate-action-sector {
+  display: inline-flex;
+  width: fit-content;
+  padding: 5px 7px;
+  background: #e9e5d9;
+  color: var(--ink);
+  font: 9px var(--mono);
+  text-decoration: none;
+}
+
+a.corporate-action-sector:hover {
+  color: var(--green);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.corporate-action-purpose {
+  min-height: 36px;
+  margin: 12px 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.corporate-action-dates {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.corporate-action-dates span {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--muted);
+  font: 9px var(--mono);
+  text-transform: uppercase;
+}
+
+.corporate-action-dates strong {
+  color: var(--ink);
+  font: 500 11px var(--mono);
+}
+
+.corporate-action-source {
+  display: inline-block;
+  margin-top: 12px;
+  color: var(--green);
+  font: 9px var(--mono);
+  text-decoration: none;
+}
+
+.corporate-action-source:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .stocks-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -599,6 +709,10 @@ h1 {
     grid-template-columns: 1fr;
   }
 
+  .corporate-actions-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .sector-heading {
     align-items: start;
     flex-direction: column;
@@ -613,6 +727,12 @@ h1 {
 
   .ipo-details {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 350px) {
+  .corporate-actions-grid {
+    grid-template-columns: 1fr;
   }
 }
 

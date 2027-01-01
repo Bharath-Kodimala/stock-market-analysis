@@ -227,6 +227,73 @@ function renderIpos(ipos) {
   container.replaceChildren(...cards);
 }
 
+function renderCorporateActions(actions) {
+  const container = document.querySelector("#corporate-actions-list");
+  if (!actions.length) {
+    setEmptyState(container, "No upcoming dividends, stock splits, or bonus issues are listed by NSE in the next six months.");
+    return;
+  }
+
+  const cards = [...actions].sort((a, b) => a.ex_date.localeCompare(b.ex_date)).map((action) => {
+    const card = document.createElement("article");
+    card.className = "corporate-action-card";
+
+    const header = document.createElement("div");
+    header.className = "corporate-action-header";
+    const title = document.createElement("h3");
+    title.textContent = action.name;
+    const type = document.createElement("span");
+    type.className = `corporate-action-type corporate-action-${action.type.toLowerCase().replace(/\s+/g, "-")}`;
+    type.textContent = action.type;
+    header.append(title, type);
+
+    const company = document.createElement("p");
+    company.className = "corporate-action-symbol";
+    company.textContent = action.symbol;
+
+    const sector = document.createElement(action.sector_url ? "a" : "span");
+    sector.className = "corporate-action-sector";
+    sector.textContent = action.sector || "Industry not classified";
+    sector.title = `Industry classification: ${action.sector_source || "source unavailable"}`;
+    if (action.sector_url) {
+      sector.href = action.sector_url;
+      sector.target = "_blank";
+      sector.rel = "noopener noreferrer";
+    }
+
+    const purpose = document.createElement("p");
+    purpose.className = "corporate-action-purpose";
+    purpose.textContent = action.purpose;
+
+    const dates = document.createElement("div");
+    dates.className = "corporate-action-dates";
+    [
+      ["Ex-date", action.ex_date],
+      ["Record date", action.record_date],
+    ].forEach(([label, value]) => {
+      const item = document.createElement("div");
+      const itemLabel = document.createElement("span");
+      itemLabel.textContent = label;
+      const itemValue = document.createElement("strong");
+      itemValue.textContent = formatIpoDate(value);
+      item.append(itemLabel, itemValue);
+      dates.append(item);
+    });
+
+    const source = document.createElement("a");
+    source.className = "corporate-action-source";
+    source.href = action.source_url;
+    source.target = "_blank";
+    source.rel = "noopener noreferrer";
+    source.textContent = "NSE announcement ↗";
+
+    card.append(header, company, sector, purpose, dates, source);
+    return card;
+  });
+
+  container.replaceChildren(...cards);
+}
+
 async function loadMarketData() {
   const status = document.querySelector("#data-status");
   try {
@@ -241,6 +308,7 @@ async function loadMarketData() {
       || !Array.isArray(data.sectors)
       || !Array.isArray(data.stocks)
       || !Array.isArray(data.ipos)
+      || !Array.isArray(data.corporate_actions)
     ) {
       throw new Error("Market data file has an invalid format");
     }
@@ -248,6 +316,7 @@ async function loadMarketData() {
     renderIndices(data.indices);
     renderSectorHeatmap(data.sectors);
     renderIpos(data.ipos);
+    renderCorporateActions(data.corporate_actions);
     const sortedStocks = [...data.stocks].sort((a, b) => b.change_pct - a.change_pct);
     renderStockList(document.querySelector("#gainers-list"), sortedStocks.slice(0, 5));
     renderStockList(document.querySelector("#decliners-list"), sortedStocks.slice(-5).reverse());
