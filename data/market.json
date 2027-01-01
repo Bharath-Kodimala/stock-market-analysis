@@ -1,5 +1,5 @@
 {
-  "generated_at": "2027-01-01T12:07:53.559549+00:00",
+  "generated_at": "2027-01-01T14:33:31.877251+00:00",
   "source": "Yahoo Finance",
   "indices": [
     {
@@ -28,6 +28,7 @@
     {
       "name": "Reliance Industries",
       "symbol": "RELIANCE.NS",
+      "sector": "Energy",
       "price": 1230.7,
       "change": 0.3,
       "change_pct": 0.02
@@ -35,6 +36,7 @@
     {
       "name": "Tata Consultancy Services",
       "symbol": "TCS.NS",
+      "sector": "Information technology",
       "price": 2506.0,
       "change": 13.6,
       "change_pct": 0.55
@@ -42,6 +44,7 @@
     {
       "name": "HDFC Bank",
       "symbol": "HDFCBANK.NS",
+      "sector": "Financials",
       "price": 842.5,
       "change": -15.05,
       "change_pct": -1.75
@@ -49,6 +52,7 @@
     {
       "name": "Infosys",
       "symbol": "INFY.NS",
+      "sector": "Information technology",
       "price": 1074.0,
       "change": -19.3,
       "change_pct": -1.77
@@ -56,6 +60,7 @@
     {
       "name": "ICICI Bank",
       "symbol": "ICICIBANK.NS",
+      "sector": "Financials",
       "price": 1627.4,
       "change": -18.6,
       "change_pct": -1.13
@@ -63,6 +68,7 @@
     {
       "name": "State Bank of India",
       "symbol": "SBIN.NS",
+      "sector": "Financials",
       "price": 1070.0,
       "change": -31.8,
       "change_pct": -2.89
@@ -70,6 +76,7 @@
     {
       "name": "ITC",
       "symbol": "ITC.NS",
+      "sector": "Consumer staples",
       "price": 297.25,
       "change": 0.05,
       "change_pct": 0.02
@@ -77,6 +84,7 @@
     {
       "name": "Larsen & Toubro",
       "symbol": "LT.NS",
+      "sector": "Industrials",
       "price": 4193.5,
       "change": -26.5,
       "change_pct": -0.63

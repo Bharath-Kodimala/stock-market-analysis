@@ -87,6 +87,75 @@ function renderStockList(container, stocks) {
   container.replaceChildren(...rows);
 }
 
+function getHeatLevel(changePct) {
+  const magnitude = Math.abs(changePct);
+  if (magnitude < 0.1) return "flat";
+  if (magnitude < 0.5) return "mild";
+  if (magnitude < 1) return "moderate";
+  return "strong";
+}
+
+function renderSectorHeatmap(stocks) {
+  const grid = document.querySelector("#sectors-grid");
+  const sectorGroups = new Map();
+
+  stocks.forEach((stock) => {
+    if (!stock.sector || typeof stock.change_pct !== "number") return;
+    const group = sectorGroups.get(stock.sector) || [];
+    group.push(stock);
+    sectorGroups.set(stock.sector, group);
+  });
+
+  if (!sectorGroups.size) {
+    setEmptyState(grid, "Sector readings are not available in the latest update.");
+    return;
+  }
+
+  const sectors = [...sectorGroups.entries()].map(([name, members]) => ({
+    name,
+    members,
+    changePct: members.reduce((total, stock) => total + stock.change_pct, 0) / members.length,
+  })).sort((a, b) => b.changePct - a.changePct);
+
+  const cards = sectors.map((sector) => {
+    const card = document.createElement("article");
+    const direction = sector.changePct >= 0 ? "positive" : "negative";
+    const sign = sector.changePct > 0 ? "+" : "";
+    card.className = `sector-tile ${direction} heat-${getHeatLevel(sector.changePct)}`;
+
+    const heading = document.createElement("div");
+    heading.className = "sector-heading";
+    const name = document.createElement("h3");
+    name.textContent = sector.name;
+    const change = document.createElement("strong");
+    change.className = "sector-change";
+    change.textContent = `${sign}${sector.changePct.toFixed(2)}%`;
+    heading.append(name, change);
+
+    const count = document.createElement("p");
+    count.className = "sector-count";
+    count.textContent = `${sector.members.length} tracked ${sector.members.length === 1 ? "company" : "companies"}`;
+
+    const members = document.createElement("ul");
+    members.className = "sector-members";
+    sector.members.forEach((stock) => {
+      const item = document.createElement("li");
+      const symbol = document.createElement("span");
+      symbol.textContent = stock.symbol.replace(/\.NS$/, "");
+      const memberChange = document.createElement("span");
+      const memberSign = stock.change_pct > 0 ? "+" : "";
+      memberChange.textContent = `${memberSign}${stock.change_pct.toFixed(2)}%`;
+      item.append(symbol, memberChange);
+      members.append(item);
+    });
+
+    card.append(heading, count, members);
+    return card;
+  });
+
+  grid.replaceChildren(...cards);
+}
+
 async function loadMarketData() {
   const status = document.querySelector("#data-status");
   try {
@@ -101,6 +170,7 @@ async function loadMarketData() {
     }
 
     renderIndices(data.indices);
+    renderSectorHeatmap(data.stocks);
     const sortedStocks = [...data.stocks].sort((a, b) => b.change_pct - a.change_pct);
     renderStockList(document.querySelector("#gainers-list"), sortedStocks.slice(0, 5));
     renderStockList(document.querySelector("#decliners-list"), sortedStocks.slice(-5).reverse());

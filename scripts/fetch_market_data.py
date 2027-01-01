@@ -14,14 +14,14 @@ INDICES = [
     {"name": "S&P BSE SENSEX", "symbol": "^BSESN"},
 ]
 STOCKS = [
-    {"name": "Reliance Industries", "symbol": "RELIANCE.NS"},
-    {"name": "Tata Consultancy Services", "symbol": "TCS.NS"},
-    {"name": "HDFC Bank", "symbol": "HDFCBANK.NS"},
-    {"name": "Infosys", "symbol": "INFY.NS"},
-    {"name": "ICICI Bank", "symbol": "ICICIBANK.NS"},
-    {"name": "State Bank of India", "symbol": "SBIN.NS"},
-    {"name": "ITC", "symbol": "ITC.NS"},
-    {"name": "Larsen & Toubro", "symbol": "LT.NS"},
+    {"name": "Reliance Industries", "symbol": "RELIANCE.NS", "sector": "Energy"},
+    {"name": "Tata Consultancy Services", "symbol": "TCS.NS", "sector": "Information technology"},
+    {"name": "HDFC Bank", "symbol": "HDFCBANK.NS", "sector": "Financials"},
+    {"name": "Infosys", "symbol": "INFY.NS", "sector": "Information technology"},
+    {"name": "ICICI Bank", "symbol": "ICICIBANK.NS", "sector": "Financials"},
+    {"name": "State Bank of India", "symbol": "SBIN.NS", "sector": "Financials"},
+    {"name": "ITC", "symbol": "ITC.NS", "sector": "Consumer staples"},
+    {"name": "Larsen & Toubro", "symbol": "LT.NS", "sector": "Industrials"},
 ]
 
 

@@ -12,6 +12,7 @@
 
 - **Three indices:** NIFTY 50, NIFTY BANK, and S&P BSE SENSEX.
 - **Eight selected stocks:** Reliance Industries, TCS, HDFC Bank, Infosys, ICICI Bank, SBI, ITC, and Larsen & Toubro.
+- **Sector heat map:** compares the equal-weighted average daily change of tracked companies grouped into five sectors.
 - **A simple daily snapshot:** latest available price, change, and percentage change.
 - **A responsive newspaper-style page:** designed to work on desktop and mobile.
 - **Automatic data refresh:** GitHub Actions fetches data on weekdays; you can also run it yourself.
@@ -31,10 +32,10 @@ The page: index.html + app.js + styles.css
 1. The Python script requests quote data for the indices and stocks listed in the script.
 2. It calculates the price change and percentage change from the previous close.
 3. It saves the result and the update time to `data/market.json`.
-4. The web page reads that JSON file and displays the index cards and stock movers.
+4. The web page reads that JSON file and displays the index cards, sector heat map, and stock movers.
 5. On GitHub, a scheduled Action runs the same script and commits the refreshed JSON file.
 
-The page displays the **latest available snapshot**; it is not a real-time trading terminal or a long-term historical analysis tool.
+The sector heat map shows the **equal-weighted average daily percentage change** of the selected companies assigned to each sector. It is not a market-cap-weighted sector return or an official sector index. The page displays the **latest available snapshot**; it is not a real-time trading terminal or a long-term historical analysis tool.
 
 ## 🚀 Run it on your computer
 
@@ -97,7 +98,7 @@ The site needs no build step. After Pages is enabled, commits made by the refres
 
 ### Change the indices or stocks
 
-Edit the `INDICES` and `STOCKS` lists near the top of `scripts/fetch_market_data.py`. Each entry has a display `name` and a Yahoo Finance `symbol`. Indian NSE-listed symbols commonly end in `.NS`; check the symbol on Yahoo Finance before adding it. The page separates the five largest percentage gainers and decliners from the configured stock list.
+Edit the `INDICES` and `STOCKS` lists near the top of `scripts/fetch_market_data.py`. Each stock entry has a display `name`, Yahoo Finance `symbol`, and `sector`. Indian NSE-listed symbols commonly end in `.NS`; check the symbol on Yahoo Finance before adding it. Assign a sector to each stock for it to appear in the heat map. The page separates the five largest percentage gainers and decliners from the configured stock list.
 
 ### Project map
 
