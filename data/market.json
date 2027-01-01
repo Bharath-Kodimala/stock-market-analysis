@@ -1,6 +1,7 @@
 {
-  "generated_at": "2027-01-01T14:33:31.877251+00:00",
-  "source": "Yahoo Finance",
+  "generated_at": "2027-01-01T14:41:36.127507+00:00",
+  "source": "NSE India and Yahoo Finance",
+  "sector_data_as_of": "01-Jan-2027 15:40",
   "indices": [
     {
       "name": "NIFTY 50",
@@ -24,11 +25,243 @@
       "change_pct": -0.35
     }
   ],
+  "sectors": [
+    {
+      "name": "Auto",
+      "symbol": "NIFTY AUTO",
+      "price": 28273.25,
+      "change": 143.6,
+      "change_pct": 0.51
+    },
+    {
+      "name": "Bank",
+      "symbol": "NIFTY BANK",
+      "price": 62838,
+      "change": -121.55,
+      "change_pct": -0.19
+    },
+    {
+      "name": "Energy",
+      "symbol": "NIFTY ENERGY",
+      "price": 35879.95,
+      "change": -185.65,
+      "change_pct": -0.51
+    },
+    {
+      "name": "Financial services",
+      "symbol": "NIFTY FIN SERVICE",
+      "price": 28169.05,
+      "change": -46.95,
+      "change_pct": -0.17
+    },
+    {
+      "name": "Financial services 25/50",
+      "symbol": "NIFTY FINSRV25 50",
+      "price": 29834.9,
+      "change": -70.5,
+      "change_pct": -0.24
+    },
+    {
+      "name": "Financial services ex-bank",
+      "symbol": "NIFTY FINSEREXBNK",
+      "price": 31687.95,
+      "change": 47.05,
+      "change_pct": 0.15
+    },
+    {
+      "name": "FMCG",
+      "symbol": "NIFTY FMCG",
+      "price": 47397.25,
+      "change": 190.4,
+      "change_pct": 0.4
+    },
+    {
+      "name": "IT",
+      "symbol": "NIFTY IT",
+      "price": 31888.05,
+      "change": -209,
+      "change_pct": -0.65
+    },
+    {
+      "name": "Media",
+      "symbol": "NIFTY MEDIA",
+      "price": 1536.95,
+      "change": -5.05,
+      "change_pct": -0.33
+    },
+    {
+      "name": "Metal",
+      "symbol": "NIFTY METAL",
+      "price": 11207.75,
+      "change": -90.45,
+      "change_pct": -0.8
+    },
+    {
+      "name": "Pharma",
+      "symbol": "NIFTY PHARMA",
+      "price": 31212.9,
+      "change": -77.5,
+      "change_pct": -0.25
+    },
+    {
+      "name": "PSU Bank",
+      "symbol": "NIFTY PSU BANK",
+      "price": 9036.3,
+      "change": -87.45,
+      "change_pct": -0.96
+    },
+    {
+      "name": "Private Bank",
+      "symbol": "NIFTY PVT BANK",
+      "price": 31374.75,
+      "change": 42.35,
+      "change_pct": 0.14
+    },
+    {
+      "name": "Realty",
+      "symbol": "NIFTY REALTY",
+      "price": 925.5,
+      "change": -9.05,
+      "change_pct": -0.97
+    },
+    {
+      "name": "Oil & Gas",
+      "symbol": "NIFTY OIL AND GAS",
+      "price": 10916.1,
+      "change": -101.55,
+      "change_pct": -0.92
+    },
+    {
+      "name": "Healthcare",
+      "symbol": "NIFTY HEALTHCARE",
+      "price": 19023.05,
+      "change": -44.2,
+      "change_pct": -0.23
+    },
+    {
+      "name": "Consumer durables",
+      "symbol": "NIFTY CONSR DURBL",
+      "price": 36450.55,
+      "change": -2.95,
+      "change_pct": -0.01
+    },
+    {
+      "name": "Services sector",
+      "symbol": "NIFTY SERV SECTOR",
+      "price": 32804.15,
+      "change": -137.25,
+      "change_pct": -0.42
+    },
+    {
+      "name": "MidSmall financial services",
+      "symbol": "NIFTY MS FIN SERV",
+      "price": 22362.6,
+      "change": 118.45,
+      "change_pct": 0.53
+    },
+    {
+      "name": "MidSmall healthcare",
+      "symbol": "NIFTY MIDSML HLTH",
+      "price": 59062.2,
+      "change": -136.35,
+      "change_pct": -0.23
+    },
+    {
+      "name": "EV & new-age automotive",
+      "symbol": "NIFTY EV",
+      "price": 3223.35,
+      "change": 6.75,
+      "change_pct": 0.21
+    },
+    {
+      "name": "REITs & Realty",
+      "symbol": "NIFTY REITS REALTY",
+      "price": 1938,
+      "change": -2.65,
+      "change_pct": -0.14
+    },
+    {
+      "name": "NIFTY500 Healthcare",
+      "symbol": "NIFTY500 HEALTH",
+      "price": 24661.85,
+      "change": -66.9,
+      "change_pct": -0.27
+    },
+    {
+      "name": "MidSmall IT & Telecom",
+      "symbol": "NIFTY MS IT TELCM",
+      "price": 9995.5,
+      "change": 34.95,
+      "change_pct": 0.35
+    },
+    {
+      "name": "Chemicals",
+      "symbol": "NIFTY CHEMICALS",
+      "price": 28490.25,
+      "change": 43.9,
+      "change_pct": 0.15
+    },
+    {
+      "name": "Capital markets",
+      "symbol": "NIFTY CAPITAL MKT",
+      "price": 6137.6,
+      "change": 50.55,
+      "change_pct": 0.83
+    },
+    {
+      "name": "Mobility",
+      "symbol": "NIFTY MOBILITY",
+      "price": 23496.2,
+      "change": -31.95,
+      "change_pct": -0.14
+    },
+    {
+      "name": "Non-cyclical consumer",
+      "symbol": "NIFTY NONCYC CONS",
+      "price": 15528,
+      "change": 9.4,
+      "change_pct": 0.06
+    },
+    {
+      "name": "Transportation & logistics",
+      "symbol": "NIFTY TRANS LOGIS",
+      "price": 26517.45,
+      "change": -5.95,
+      "change_pct": -0.02
+    },
+    {
+      "name": "Infrastructure",
+      "symbol": "NIFTY INFRA",
+      "price": 9132.45,
+      "change": -32.2,
+      "change_pct": -0.35
+    },
+    {
+      "name": "Commodities",
+      "symbol": "NIFTY COMMODITIES",
+      "price": 8970.15,
+      "change": -36.15,
+      "change_pct": -0.4
+    },
+    {
+      "name": "India digital",
+      "symbol": "NIFTY IND DIGITAL",
+      "price": 8806.85,
+      "change": -10.2,
+      "change_pct": -0.12
+    },
+    {
+      "name": "India infrastructure & logistics",
+      "symbol": "NIFTY INFRALOG",
+      "price": 11364.8,
+      "change": -53.7,
+      "change_pct": -0.47
+    }
+  ],
   "stocks": [
     {
       "name": "Reliance Industries",
       "symbol": "RELIANCE.NS",
-      "sector": "Energy",
       "price": 1230.7,
       "change": 0.3,
       "change_pct": 0.02
@@ -36,7 +269,6 @@
     {
       "name": "Tata Consultancy Services",
       "symbol": "TCS.NS",
-      "sector": "Information technology",
       "price": 2506.0,
       "change": 13.6,
       "change_pct": 0.55
@@ -44,7 +276,6 @@
     {
       "name": "HDFC Bank",
       "symbol": "HDFCBANK.NS",
-      "sector": "Financials",
       "price": 842.5,
       "change": -15.05,
       "change_pct": -1.75
@@ -52,7 +283,6 @@
     {
       "name": "Infosys",
       "symbol": "INFY.NS",
-      "sector": "Information technology",
       "price": 1074.0,
       "change": -19.3,
       "change_pct": -1.77
@@ -60,7 +290,6 @@
     {
       "name": "ICICI Bank",
       "symbol": "ICICIBANK.NS",
-      "sector": "Financials",
       "price": 1627.4,
       "change": -18.6,
       "change_pct": -1.13
@@ -68,7 +297,6 @@
     {
       "name": "State Bank of India",
       "symbol": "SBIN.NS",
-      "sector": "Financials",
       "price": 1070.0,
       "change": -31.8,
       "change_pct": -2.89
@@ -76,7 +304,6 @@
     {
       "name": "ITC",
       "symbol": "ITC.NS",
-      "sector": "Consumer staples",
       "price": 297.25,
       "change": 0.05,
       "change_pct": 0.02
@@ -84,7 +311,6 @@
     {
       "name": "Larsen & Toubro",
       "symbol": "LT.NS",
-      "sector": "Industrials",
       "price": 4193.5,
       "change": -26.5,
       "change_pct": -0.63

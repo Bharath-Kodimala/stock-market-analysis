@@ -95,33 +95,18 @@ function getHeatLevel(changePct) {
   return "strong";
 }
 
-function renderSectorHeatmap(stocks) {
+function renderSectorHeatmap(sectors) {
   const grid = document.querySelector("#sectors-grid");
-  const sectorGroups = new Map();
-
-  stocks.forEach((stock) => {
-    if (!stock.sector || typeof stock.change_pct !== "number") return;
-    const group = sectorGroups.get(stock.sector) || [];
-    group.push(stock);
-    sectorGroups.set(stock.sector, group);
-  });
-
-  if (!sectorGroups.size) {
+  if (!sectors.length) {
     setEmptyState(grid, "Sector readings are not available in the latest update.");
     return;
   }
 
-  const sectors = [...sectorGroups.entries()].map(([name, members]) => ({
-    name,
-    members,
-    changePct: members.reduce((total, stock) => total + stock.change_pct, 0) / members.length,
-  })).sort((a, b) => b.changePct - a.changePct);
-
-  const cards = sectors.map((sector) => {
+  const cards = [...sectors].sort((a, b) => b.change_pct - a.change_pct).map((sector) => {
     const card = document.createElement("article");
-    const direction = sector.changePct >= 0 ? "positive" : "negative";
-    const sign = sector.changePct > 0 ? "+" : "";
-    card.className = `sector-tile ${direction} heat-${getHeatLevel(sector.changePct)}`;
+    const direction = sector.change_pct >= 0 ? "positive" : "negative";
+    const sign = sector.change_pct > 0 ? "+" : "";
+    card.className = `sector-tile ${direction} heat-${getHeatLevel(sector.change_pct)}`;
 
     const heading = document.createElement("div");
     heading.className = "sector-heading";
@@ -129,27 +114,19 @@ function renderSectorHeatmap(stocks) {
     name.textContent = sector.name;
     const change = document.createElement("strong");
     change.className = "sector-change";
-    change.textContent = `${sign}${sector.changePct.toFixed(2)}%`;
+    change.textContent = `${sign}${sector.change_pct.toFixed(2)}%`;
     heading.append(name, change);
 
-    const count = document.createElement("p");
-    count.className = "sector-count";
-    count.textContent = `${sector.members.length} tracked ${sector.members.length === 1 ? "company" : "companies"}`;
+    const level = document.createElement("p");
+    level.className = "sector-level";
+    level.textContent = `${formatPrice(sector.price)} pts`;
 
-    const members = document.createElement("ul");
-    members.className = "sector-members";
-    sector.members.forEach((stock) => {
-      const item = document.createElement("li");
-      const symbol = document.createElement("span");
-      symbol.textContent = stock.symbol.replace(/\.NS$/, "");
-      const memberChange = document.createElement("span");
-      const memberSign = stock.change_pct > 0 ? "+" : "";
-      memberChange.textContent = `${memberSign}${stock.change_pct.toFixed(2)}%`;
-      item.append(symbol, memberChange);
-      members.append(item);
-    });
+    const points = document.createElement("span");
+    points.className = "sector-points";
+    const pointSign = sector.change > 0 ? "+" : "";
+    points.textContent = `${pointSign}${formatPrice(sector.change)} points`;
 
-    card.append(heading, count, members);
+    card.append(heading, level, points);
     return card;
   });
 
@@ -165,12 +142,12 @@ async function loadMarketData() {
     }
 
     const data = await response.json();
-    if (!Array.isArray(data.indices) || !Array.isArray(data.stocks)) {
+    if (!Array.isArray(data.indices) || !Array.isArray(data.sectors) || !Array.isArray(data.stocks)) {
       throw new Error("Market data file has an invalid format");
     }
 
     renderIndices(data.indices);
-    renderSectorHeatmap(data.stocks);
+    renderSectorHeatmap(data.sectors);
     const sortedStocks = [...data.stocks].sort((a, b) => b.change_pct - a.change_pct);
     renderStockList(document.querySelector("#gainers-list"), sortedStocks.slice(0, 5));
     renderStockList(document.querySelector("#decliners-list"), sortedStocks.slice(-5).reverse());

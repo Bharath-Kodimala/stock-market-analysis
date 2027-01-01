@@ -12,7 +12,7 @@
 
 - **Three indices:** NIFTY 50, NIFTY BANK, and S&P BSE SENSEX.
 - **Eight selected stocks:** Reliance Industries, TCS, HDFC Bank, Infosys, ICICI Bank, SBI, ITC, and Larsen & Toubro.
-- **Sector heat map:** compares the equal-weighted average daily change of tracked companies grouped into five sectors.
+- **Sector heat map:** shows all 33 configured NSE sector and industry index daily changes, including related sub-sector and market-segment indices.
 - **A simple daily snapshot:** latest available price, change, and percentage change.
 - **A responsive newspaper-style page:** designed to work on desktop and mobile.
 - **Automatic data refresh:** GitHub Actions fetches data on weekdays; you can also run it yourself.
@@ -20,22 +20,23 @@
 ## 🔄 How the data gets to the page
 
 ```text
-Yahoo Finance
-     ↓
-Python fetcher: scripts/fetch_market_data.py
+NSE India index snapshot     Yahoo Finance quotes
+         \                           /
+          \                         /
+           Python fetcher: scripts/fetch_market_data.py
      ↓
 data/market.json
      ↓
 The page: index.html + app.js + styles.css
 ```
 
-1. The Python script requests quote data for the indices and stocks listed in the script.
-2. It calculates the price change and percentage change from the previous close.
-3. It saves the result and the update time to `data/market.json`.
-4. The web page reads that JSON file and displays the index cards, sector heat map, and stock movers.
+1. The Python script reads official index levels and daily changes from NSE's public indices endpoint, and fetches watchlist quotes from Yahoo Finance.
+2. NSE supplies its own daily index points and percentage changes; Yahoo quote changes are calculated from the previous close.
+3. The script saves the results and update time to `data/market.json`.
+4. The web page reads that JSON file and displays the benchmark cards, sector heat map, and stock movers.
 5. On GitHub, a scheduled Action runs the same script and commits the refreshed JSON file.
 
-The sector heat map shows the **equal-weighted average daily percentage change** of the selected companies assigned to each sector. It is not a market-cap-weighted sector return or an official sector index. The page displays the **latest available snapshot**; it is not a real-time trading terminal or a long-term historical analysis tool.
+The heat map uses official NSE index changes, not averages of the eight watchlist stocks. It includes sector, industry, and related sub-sector indices; some overlap in their constituents and should not be treated as independent sectors. The page displays the **latest available snapshot**; it is not a real-time trading terminal or a long-term historical analysis tool.
 
 ## 🚀 Run it on your computer
 
@@ -98,7 +99,7 @@ The site needs no build step. After Pages is enabled, commits made by the refres
 
 ### Change the indices or stocks
 
-Edit the `INDICES` and `STOCKS` lists near the top of `scripts/fetch_market_data.py`. Each stock entry has a display `name`, Yahoo Finance `symbol`, and `sector`. Indian NSE-listed symbols commonly end in `.NS`; check the symbol on Yahoo Finance before adding it. Assign a sector to each stock for it to appear in the heat map. The page separates the five largest percentage gainers and decliners from the configured stock list.
+Edit the `INDICES`, `SECTOR_INDICES`, and `STOCKS` lists near the top of `scripts/fetch_market_data.py`. `SECTOR_INDICES` entries must match the `index` names returned by NSE's public indices endpoint. Stock entries use a display `name` and Yahoo Finance `symbol`; Indian NSE-listed symbols commonly end in `.NS`. The page separates the five largest percentage gainers and decliners from the configured stock list.
 
 ### Project map
 
@@ -108,7 +109,7 @@ Edit the `INDICES` and `STOCKS` lists near the top of `scripts/fetch_market_data
 | `styles.css` | Colors, typography, newspaper-inspired styling, and responsive layout |
 | `app.js` | Loads market JSON and renders indices and stock movers |
 | `data/market.json` | Latest generated market snapshot |
-| `scripts/fetch_market_data.py` | Fetches quotes and writes the JSON snapshot |
+| `scripts/fetch_market_data.py` | Fetches NSE index snapshots and Yahoo Finance quotes, then writes the JSON snapshot |
 | `.github/workflows/refresh-market-data.yml` | Scheduled and manual data-refresh workflow |
 
 ## 🧭 Troubleshooting
@@ -123,4 +124,4 @@ Edit the `INDICES` and `STOCKS` lists near the top of `scripts/fetch_market_data
 
 ## ⚠️ Data and disclaimer
 
-Market data comes from Yahoo Finance's public chart endpoint. It may be delayed, incomplete, unavailable, or inaccurate, and the upstream service may change access at any time. This project is an educational display, not financial advice or a recommendation to buy or sell any security. Verify information with a trusted source before making financial decisions.
+Index data comes from NSE India's public indices endpoint; watchlist quotes come from Yahoo Finance's public chart endpoint. Data may be delayed, incomplete, unavailable, or inaccurate, and either service may change access at any time. This project is an educational display, not financial advice or a recommendation to buy or sell any security. Verify information with a trusted source before making financial decisions.
