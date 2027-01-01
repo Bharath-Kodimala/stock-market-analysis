@@ -98,10 +98,17 @@ def fetch_quote(item):
     if price is None or previous_close is None or previous_close == 0:
         raise RuntimeError(f"Quote is missing price data for {item['symbol']}")
 
+    market_time = meta.get("regularMarketTime")
+    price_as_of = (
+        datetime.fromtimestamp(market_time, timezone.utc).isoformat()
+        if isinstance(market_time, (int, float))
+        else None
+    )
     change = price - previous_close
     return {
         **item,
         "price": round(price, 2),
+        "price_as_of": price_as_of,
         "change": round(change, 2),
         "change_pct": round(change / previous_close * 100, 2),
     }
@@ -514,7 +521,31 @@ def fetch_upcoming_corporate_actions(today=None):
         and parse_corporate_action_type(record.get("subject", ""))
     }
     industries = fetch_industry_classifications(symbols) if symbols else {}
-    return parse_nse_corporate_actions(records, today, industries)
+    actions = parse_nse_corporate_actions(records, today, industries)
+    return add_latest_share_prices(actions)
+
+
+def add_latest_share_prices(actions):
+    symbols = sorted({action["symbol"].upper() for action in actions})
+    quote_requests = [
+        {
+            "name": next(action["name"] for action in actions if action["symbol"].upper() == symbol),
+            "symbol": symbol if symbol.endswith(".NS") else f"{symbol}.NS",
+        }
+        for symbol in symbols
+    ]
+    with concurrent.futures.ThreadPoolExecutor(max_workers=4) as executor:
+        quotes = list(executor.map(fetch_quote, quote_requests))
+
+    quotes_by_symbol = {quote["symbol"].removesuffix(".NS").upper(): quote for quote in quotes}
+    return [
+        {
+            **action,
+            "share_price": quotes_by_symbol[action["symbol"].upper()]["price"],
+            "share_price_as_of": quotes_by_symbol[action["symbol"].upper()]["price_as_of"],
+        }
+        for action in actions
+    ]
 
 
 def parse_corporate_action_type(purpose):

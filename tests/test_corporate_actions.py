@@ -1,7 +1,12 @@
 import unittest
 from datetime import date
+from unittest.mock import patch
 
-from scripts.fetch_market_data import parse_corporate_action_type, parse_nse_corporate_actions
+from scripts.fetch_market_data import (
+    add_latest_share_prices,
+    parse_corporate_action_type,
+    parse_nse_corporate_actions,
+)
 
 
 class CorporateActionTests(unittest.TestCase):
@@ -98,6 +103,26 @@ class CorporateActionTests(unittest.TestCase):
 
         self.assertEqual(actions[0]["sector"], "Capital Goods")
         self.assertEqual(actions[0]["sector_source"], "NSE corporate actions")
+
+    def test_adds_latest_share_price_once_per_company(self):
+        actions = [
+            {"symbol": "IRCTC", "name": "Indian Railway Catering", "type": "Dividend"},
+            {"symbol": "IRCTC", "name": "Indian Railway Catering", "type": "Bonus"},
+        ]
+
+        def fake_quote(item):
+            self.assertEqual(item["symbol"], "IRCTC.NS")
+            return {**item, "price": 427.25, "price_as_of": "2027-01-01T10:00:00+00:00"}
+
+        with patch("scripts.fetch_market_data.fetch_quote", side_effect=fake_quote) as fetch_quote:
+            enriched = add_latest_share_prices(actions)
+
+        self.assertEqual(fetch_quote.call_count, 1)
+        self.assertEqual([action["share_price"] for action in enriched], [427.25, 427.25])
+        self.assertEqual(
+            enriched[0]["share_price_as_of"],
+            "2027-01-01T10:00:00+00:00",
+        )
 
 
 if __name__ == "__main__":

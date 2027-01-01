@@ -497,6 +497,32 @@ a.corporate-action-sector:hover {
   line-height: 1.5;
 }
 
+.corporate-action-share-price {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin: 12px 0;
+  padding: 9px 10px;
+  background: #e8eee3;
+}
+
+.corporate-action-share-price span,
+.corporate-action-share-price small {
+  color: var(--muted);
+  font: 9px var(--mono);
+}
+
+.corporate-action-share-price strong {
+  color: var(--green);
+  font: 600 16px var(--serif);
+  font-variant-numeric: tabular-nums;
+}
+
+.corporate-action-share-price small {
+  grid-column: 1 / -1;
+}
+
 .corporate-action-dates {
   display: grid;
   grid-template-columns: 1fr 1fr;

@@ -14,7 +14,7 @@
 - **Eight selected stocks:** Reliance Industries, TCS, HDFC Bank, Infosys, ICICI Bank, SBI, ITC, and Larsen & Toubro.
 - **Sector heat map:** shows all 33 configured NSE sector and industry index daily changes, including related sub-sector and market-segment indices.
 - **IPO calendar:** upcoming and currently open Mainboard and SME IPOs, with sector tags, dates, price band, issue size, lot size, and source links.
-- **Corporate-actions calendar:** upcoming NSE dividends, stock splits, and bonus issues, with ex-dates, record dates, action descriptions, and industry tags.
+- **Corporate-actions calendar:** upcoming NSE dividends, stock splits, and bonus issues, with latest available share prices, ex-dates, record dates, action descriptions, and industry tags.
 - **A simple daily snapshot:** latest available price, change, and percentage change.
 - **A responsive newspaper-style page:** designed to work on desktop and mobile.
 - **Automatic data refresh:** GitHub Actions fetches data on weekdays; you can also run it yourself.
@@ -34,12 +34,12 @@ The page: index.html + app.js + styles.css
 
 1. The Python script reads official indices and upcoming dividend, split, and bonus announcements from NSE India.
 2. It adds company industry tags from Nifty Indices' published Nifty 500 industry file, with a Screener company classification fallback when a symbol is not in that file.
-3. It also fetches watchlist quotes from Yahoo Finance and upcoming/open IPOs from IPO Watch.
+3. It fetches latest available share prices for announced corporate-action companies and watchlist quotes from Yahoo Finance, and upcoming/open IPOs from IPO Watch.
 4. It saves the data and update time to `data/market.json`.
 5. The web page reads the JSON file and displays the benchmarks, heat map, IPO calendar, corporate actions, and stock movers.
 6. On GitHub, a scheduled Action runs the same script and commits the refreshed JSON file.
 
-The heat map uses official NSE index changes, not averages of the eight watchlist stocks. It includes sector, industry, and related sub-sector indices; some overlap in their constituents and should not be treated as independent sectors. Corporate actions are upcoming NSE announcements for the next six months, filtered to dividends, stock splits, and bonus issues. Industry classifications come from Nifty Indices' Nifty 500 file or Screener; a tag is shown as unclassified if neither source provides one. IPO dates and offer details come from IPO Watch, with links to each source detail page; verify them against exchange notices and offer documents. The page displays the **latest available snapshot**; it is not a real-time trading terminal or a long-term historical analysis tool.
+The heat map uses official NSE index changes, not averages of the eight watchlist stocks. It includes sector, industry, and related sub-sector indices; some overlap in their constituents and should not be treated as independent sectors. Corporate actions are upcoming NSE announcements for the next six months, filtered to dividends, stock splits, and bonus issues. Their share prices are the latest available Yahoo Finance quotes, not the price on the ex-date. Industry classifications come from Nifty Indices' Nifty 500 file or Screener; a tag is shown as unclassified if neither source provides one. IPO dates and offer details come from IPO Watch, with links to each source detail page; verify them against exchange notices and offer documents. The page displays the **latest available snapshot**; it is not a real-time trading terminal or a long-term historical analysis tool.
 
 ## 🚀 Run it on your computer
 
@@ -137,4 +137,4 @@ Edit the `INDICES`, `SECTOR_INDICES`, and `STOCKS` lists near the top of `script
 
 ## ⚠️ Data and disclaimer
 
-Index and corporate-action data come from NSE India's public endpoints, industry classifications come from Nifty Indices' Nifty 500 file and Screener, watchlist quotes come from Yahoo Finance's public chart endpoint, and IPO details come from IPO Watch. Data may be delayed, incomplete, unavailable, or inaccurate, and upstream pages can change. Verify corporate-action dates with exchange notices and IPO terms with the offer document. This project is an educational display, not financial advice or a recommendation to buy or sell any security.
+Index and corporate-action data come from NSE India's public endpoints, industry classifications come from Nifty Indices' Nifty 500 file and Screener, watchlist and corporate-action share quotes come from Yahoo Finance's public chart endpoint, and IPO details come from IPO Watch. Quotes may be delayed, incomplete, unavailable, or inaccurate, and upstream pages can change. Verify corporate-action dates with exchange notices and IPO terms with the offer document. This project is an educational display, not financial advice or a recommendation to buy or sell any security.

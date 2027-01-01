@@ -265,6 +265,21 @@ function renderCorporateActions(actions) {
     purpose.className = "corporate-action-purpose";
     purpose.textContent = action.purpose;
 
+    const sharePrice = document.createElement("div");
+    sharePrice.className = "corporate-action-share-price";
+    const priceLabel = document.createElement("span");
+    priceLabel.textContent = "Latest share price";
+    const priceValue = document.createElement("strong");
+    priceValue.textContent = typeof action.share_price === "number"
+      ? `₹${formatPrice(action.share_price)}`
+      : "Quote unavailable";
+    sharePrice.append(priceLabel, priceValue);
+    if (action.share_price_as_of) {
+      const priceTime = document.createElement("small");
+      priceTime.textContent = `As of ${dateFormat.format(new Date(action.share_price_as_of))} IST`;
+      sharePrice.append(priceTime);
+    }
+
     const dates = document.createElement("div");
     dates.className = "corporate-action-dates";
     [
@@ -287,7 +302,7 @@ function renderCorporateActions(actions) {
     source.rel = "noopener noreferrer";
     source.textContent = "NSE announcement ↗";
 
-    card.append(header, company, sector, purpose, dates, source);
+    card.append(header, company, sector, purpose, sharePrice, dates, source);
     return card;
   });
 
